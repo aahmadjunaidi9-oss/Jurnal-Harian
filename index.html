@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jurnal Harian</title>
+  <meta name="application-name" content="Jurnal Harian" />
+  <meta name="apple-mobile-web-app-title" content="Jurnal Harian" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="app-favicon" rel="icon" type="image/png" />
+  <link id="app-apple-icon" rel="apple-touch-icon" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding-bottom: 80px;
+      line-height: 1.45;
+    }
+    input, select, button {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #eab308;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid #1e293b;
+      padding: 12px 14px;
+    }
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .flex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flex-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .logo-badge {
+      padding: 0 11px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 50%, #3730a3 100%);
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .btn-top {
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .btn-top-sky {
+      background-color: rgba(12, 74, 110, 0.6);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+    }
+    .btn-top-rose {
+      background-color: rgba(136, 19, 55, 0.5);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .nav-tab {
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      text-align: center;
+      transition: 0.15s;
+    }
+    .tab-active {
+      background-color: #eab308;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .tab-inactive {
+      background-color: #1e293b;
+      color: #94a3b8;
+    }
+    .main {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .stack-14 > * + * {
+      margin-top: 14px;
+    }
+    .stack-10 > * + * {
+      margin-top: 10px;
+    }
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .sub-box {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .grid-2-sm {
+        grid-template-columns: 1fr;
+      }
+    }
+    .label {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .text-xs {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .text-11 {
+      font-size: 11px;
+    }
+    .stat-val {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .c-yellow { color: #facc15; }
+    .c-green { color: #34d399; }
+    .c-red { color: #fb7185; }
+    .c-sky { color: #38bdf8; }
+    .c-amber { color: #fcd34d; }
+    .c-indigo { color: #a5b4fc; }
+    .c-white { color: #ffffff; }
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background-color: #0f172a;
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid #334155;
+    }
+    .toggle-btn {
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .btn-buy-on { background-color: #059669; color: #ffffff; font-weight: 700; }
+    .btn-sell-on { background-color: #e11d48; color: #ffffff; font-weight: 700; }
+    .res-btn {
+      padding: 9px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      text-align: center;
+    }
+    .res-win-on { background-color: #059669; border-color: #10b981; color: #ffffff; font-weight: 700; }
+    .res-loss-on { background-color: #e11d48; border-color: #f43f5e; color: #ffffff; font-weight: 700; }
+    .res-bep-on { background-color: #d97706; border-color: #f59e0b; color: #ffffff; font-weight: 700; }
+    .btn-gold {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      background: linear-gradient(90deg, #eab308, #f59e0b);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .btn-green {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      background-color: #059669;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .btn-indigo {
+      width: 100%;
+      padding: 10px;
+      border-radius: 11px;
+      background-color: #4f46e5;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .chip {
+      font-size: 11px;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      padding: 5px 9px;
+      border-radius: 8px;
+      color: #e2e8f0;
+    }
+    .list-item {
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .scroll-box {
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background-color: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #34d399);
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background-color: #059669;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .toast-err {
+      background-color: #e11d48;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(2, 6, 23, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background-color: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 16px;
+      max-width: 360px;
+      width: 100%;
+      padding: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <input type="file" id="restore-input" accept=".json,application/json" class="hidden" onchange="handleRestore(event)" />
+
+  <header class="header">
+    <div class="container">
+      <div class="flex-between">
+        <div class="flex-row">
+          <div class="logo-badge">Ne_D</div>
+          <h1 class="app-title">Jurnal Harian</h1>
+        </div>
+        <div class="flex-row">
+          <button type="button" onclick="exportBackup()" class="btn-top">Backup</button>
+          <button type="button" onclick="triggerRestore()" class="btn-top btn-top-sky">Restore</button>
+          <button type="button" onclick="openResetModal()" class="btn-top btn-top-rose">Reset</button>
+        </div>
+      </div>
+
+      <div class="nav-grid">
+        <button type="button" id="tab-trading" onclick="switchTab('trading')" class="nav-tab tab-active">📈 Trading</button>
+        <button type="button" id="tab-finance" onclick="switchTab('finance')" class="nav-tab tab-inactive">💸 Kas</button>
+        <button type="button" id="tab-savings" onclick="switchTab('savings')" class="nav-tab tab-inactive">🎯 Tabungan</button>
+        <button type="button" id="tab-summary" onclick="switchTab('summary')" class="nav-tab tab-inactive">📊 Summary</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden">Tersimpan!</div>
+
+  <main class="main">
+
+    <section id="sec-trading" class="stack-14">
+
+      <div id="tilt-banner" class="card hidden" style="background-color:#4c0519; border-color:#e11d48;">
+        <p class="text-xs c-red" style="font-weight:700;">🚨 REM EMOSI AKTIF (<span id="tilt-count">2</span>x LOSS BERTURUT)</p>
+        <p id="tilt-text" class="text-11" style="color:#fecdd3; margin-top:4px;">
+          Anda mengalami kekalahan beruntun. Berhenti sejenak 30 menit dan jangan perbesar lot untuk balas dendam.
