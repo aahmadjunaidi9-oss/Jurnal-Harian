@@ -22,7 +22,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: #0f172a;
       color: #f8fafc;
-      padding-bottom: 80px;
+      padding-bottom: 84px;
       line-height: 1.45;
     }
     input, select, button {
@@ -40,7 +40,7 @@
       outline: none;
     }
     input:focus, select:focus {
-      border-color: #eab308;
+      border-color: #38bdf8;
     }
     button {
       cursor: pointer;
@@ -281,6 +281,12 @@
       border-radius: 8px;
       color: #e2e8f0;
     }
+    .chip-active {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+      font-weight: 700;
+    }
     .list-item {
       background-color: #0f172a;
       border: 1px solid #334155;
@@ -304,7 +310,7 @@
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #6366f1, #34d399);
+      background: linear-gradient(90deg, #38bdf8, #34d399);
     }
 
     /* Toast & Modal */
@@ -329,7 +335,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background-color: rgba(2, 6, 23, 0.82);
+      background-color: rgba(2, 6, 23, 0.85);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -339,9 +345,11 @@
       background-color: #1e293b;
       border: 1px solid #475569;
       border-radius: 16px;
-      max-width: 360px;
+      max-width: 400px;
       width: 100%;
       padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
   </style>
 </head>
@@ -384,7 +392,7 @@
     <!-- ==================== TAB 1: TRADING XAU/USD ==================== -->
     <section id="sec-trading" class="stack-14">
 
-      <!-- Peringatan Rem Emosi (Muncul saat 2x+ Loss berturut) -->
+      <!-- Peringatan Rem Emosi -->
       <div id="tilt-banner" class="card hidden" style="background-color:#4c0519; border-color:#e11d48;">
         <p class="text-xs c-red" style="font-weight:700;">🚨 REM EMOSI AKTIF (<span id="tilt-count">2</span>x LOSS BERTURUT)</p>
         <p id="tilt-text" class="text-11" style="color:#fecdd3; margin-top:4px;">
@@ -520,13 +528,18 @@
 
         <div class="grid-2">
           <div>
+            <label class="label">Tanggal Trade</label>
+            <input type="date" id="tr-date" />
+          </div>
+          <div>
             <label class="label">Komisi / Swap ($)</label>
             <input type="text" inputmode="decimal" id="tr-comm" value="0" />
           </div>
-          <div>
-            <label class="label">Catatan Setup / Psikologi</label>
-            <input type="text" id="tr-note" placeholder="Demand H1 / Breakout M15" />
-          </div>
+        </div>
+
+        <div>
+          <label class="label">Catatan Setup / Psikologi</label>
+          <input type="text" id="tr-note" placeholder="Demand H1 / Breakout M15" />
         </div>
 
         <button type="button" onclick="addTrade()" class="btn-gold">Simpan Trade ke Jurnal</button>
@@ -583,4 +596,1398 @@
           <div>
             <label class="label">Nominal (Rp)</label>
             <input type="text" inputmode="numeric" id="fin-amt" placeholder="Contoh: 25000" />
-            <d
+            <div class="flex-wrap" style="margin-top:6px;">
+              <button type="button" onclick="addQuickNominal(10000)" class="chip">+10rb</button>
+              <button type="button" onclick="addQuickNominal(20000)" class="chip">+20rb</button>
+              <button type="button" onclick="addQuickNominal(50000)" class="chip">+50rb</button>
+              <button type="button" onclick="addQuickNominal(100000)" class="chip">+100rb</button>
+            </div>
+          </div>
+          <div>
+            <label class="label">Tanggal</label>
+            <input type="date" id="fin-date" />
+          </div>
+        </div>
+
+        <div class="grid-2 grid-2-sm">
+          <div>
+            <label class="label">Kategori</label>
+            <select id="fin-cat" onchange="toggleSavingsSelect()"></select>
+          </div>
+          <div>
+            <label class="label">Metode Pembayaran</label>
+            <select id="fin-method">
+              <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+              <option value="Tunai">Tunai</option>
+              <option value="Transfer Bank">Transfer Bank</option>
+              <option value="Akun Broker">Akun Broker</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fin-sav-box" class="sub-box hidden" style="border-color:#4f46e5;">
+          <label class="label c-indigo">Pilih Pos Target Tabungan</label>
+          <select id="fin-sav-goal"></select>
+        </div>
+
+        <div>
+          <label class="label">Keterangan</label>
+          <input type="text" id="fin-note" placeholder="Makan siang / Cicilan / Deposit XAU" />
+        </div>
+
+        <button type="button" onclick="addFinance()" class="btn-green">Simpan Transaksi Kas</button>
+      </div>
+
+      <div class="card stack-10">
+        <div class="flex-between">
+          <h3 style="font-size:14px; font-weight:700;">Riwayat Transaksi Kas</h3>
+          <div class="flex-row">
+            <button type="button" onclick="exportFinanceCSV()" class="chip c-green">📥 CSV</button>
+            <select id="fin-month-filter" onchange="renderFinance()" style="width:120px; font-size:12px; padding:5px 8px;">
+              <option value="ALL">Semua Bulan</option>
+            </select>
+          </div>
+        </div>
+        <div id="fin-cat-chips" class="flex-wrap"></div>
+        <div id="finance-list" class="stack-10 scroll-box"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TARGET TABUNGAN ==================== -->
+    <section id="sec-savings" class="stack-14 hidden">
+      <div class="card flex-between" style="border-color:#2563eb;">
+        <div>
+          <span class="text-xs c-sky">Total Dana Terkumpul</span>
+          <p id="sav-total" class="stat-val c-white">Rp 0</p>
+        </div>
+        <div style="text-align:right;">
+          <span class="text-xs">Total Target</span>
+          <p id="sav-target-all" class="text-xs c-sky" style="font-weight:700; margin-top:4px;">Rp 0</p>
+        </div>
+      </div>
+
+      <div class="card stack-10">
+        <h2 class="c-sky" style="font-size:15px;">🎯 Buat Target Tabungan Baru</h2>
+        <div class="grid-2 grid-2-sm">
+          <input type="text" id="sav-name" placeholder="Nama tujuan (mis: Dana Darurat)" />
+          <input type="text" inputmode="numeric" id="sav-target" placeholder="Target Rp (mis: 3000000)" />
+        </div>
+        <button type="button" onclick="addSavings()" class="btn-indigo" style="background:#2563eb;">+ Tambah Target Tabungan</button>
+      </div>
+
+      <div id="savings-list" class="stack-10"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SUMMARY & ANALISIS ==================== -->
+    <section id="sec-summary" class="stack-14 hidden">
+      <div class="card stack-10" style="border-color:rgba(56, 189, 248, 0.45);">
+        <div class="flex-between">
+          <h2 class="c-sky" style="font-size:15px;">📊 Ringkasan Performa Trading</h2>
+          <span id="sum-badge" class="chip c-yellow">Baseline $20.00</span>
+        </div>
+
+        <!-- Filter Periode Summary -->
+        <div class="flex-wrap">
+          <button type="button" id="sum-p-all" onclick="setSumPeriod('ALL')" class="chip chip-active">Semua Waktu</button>
+          <button type="button" id="sum-p-today" onclick="setSumPeriod('TODAY')" class="chip">Hari Ini</button>
+          <button type="button" id="sum-p-7d" onclick="setSumPeriod('7D')" class="chip">7 Hari</button>
+          <button type="button" id="sum-p-month" onclick="setSumPeriod('MONTH')" class="chip">Bulan Ini</button>
+        </div>
+
+        <!-- Grafik Kurva Saldo SVG -->
+        <div class="sub-box">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <span class="text-11 text-xs">Kurva Pertumbuhan Saldo ($)</span>
+            <span id="sum-peak" class="text-11 text-xs">Tertinggi: $20.00</span>
+          </div>
+          <div id="sum-chart" style="width:100%; height:130px; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-box">
+            <span class="text-11 text-xs">Total Eksekusi</span>
+            <p id="sum-trades" class="stat-val" style="font-size:16px;">0 Trade</p>
+            <p id="sum-pips" class="text-11 text-xs">0 Pips bersih</p>
+          </div>
+          <div class="sub-box">
+            <span class="text-11 text-xs">Profit Factor</span>
+            <p id="sum-pf" class="stat-val c-sky" style="font-size:16px;">0.00</p>
+            <p class="text-11 text-xs">Target ideal &gt; 1.50</p>
+          </div>
+          <div class="sub-box">
+            <span class="text-11 text-xs">Gross Win vs Loss</span>
+            <p class="text-xs" style="font-weight:700; margin-top:4px;">
+              <span id="sum-gwin" class="c-green">+$0.00</span> / <span id="sum-gl" class="c-red">-$0.00</span>
+            </p>
+            <p id="sum-exp" class="text-11 text-xs" style="margin-top:2px;">Rata-rata: $0.00/trade</p>
+          </div>
+          <div class="sub-box">
+            <span class="text-11 text-xs">Target Naik Lot 0.02 ($80)</span>
+            <p id="sum-ms" class="stat-val c-amber" style="font-size:16px;">25%</p>
+            <p id="sum-ms-rem" class="text-11 text-xs">Kurang $60.00 ke $80</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card stack-10">
+        <div class="flex-between">
+          <h3 style="font-size:14px; font-weight:700;">🎯 Evaluasi Per Rasio RR</h3>
+          <select id="sum-rr-filter" onchange="renderSummary()" style="width:125px; font-size:12px; padding:5px 8px;">
+            <option value="ALL">Semua RR</option>
+            <option value="1">RR 1:1</option>
+            <option value="2">RR 1:2</option>
+            <option value="3">RR 1:3</option>
+            <option value="4">RR 1:4</option>
+            <option value="5">RR 1:5</option>
+            <option value="6">RR 1:6</option>
+            <option value="7">RR 1:7</option>
+            <option value="8">RR 1:8</option>
+            <option value="9">RR 1:9</option>
+            <option value="10">RR 1:10</option>
+          </select>
+        </div>
+        <div id="sum-rr-list" class="stack-10"></div>
+      </div>
+
+      <div class="card stack-10">
+        <h3 style="font-size:14px; font-weight:700;">📦 Rekap Per Blok 10 Trade</h3>
+        <div id="sum-batch-list" class="stack-10"></div>
+      </div>
+
+      <div class="card stack-10" style="border-color:rgba(16, 185, 129, 0.4);">
+        <h3 class="c-green" style="font-size:14px; font-weight:700;">💰 Ringkasan Kas & Arus Dana Trading</h3>
+        <div class="grid-2">
+          <div class="sub-box">
+            <span class="text-11 text-xs">Sisa Kas Bersih</span>
+            <p id="sum-fin-bal" class="stat-val c-green" style="font-size:15px;">Rp 0</p>
+          </div>
+          <div class="sub-box">
+            <span class="text-11 text-xs">Net Cashflow Trading</span>
+            <p id="sum-fin-tr" class="stat-val c-sky" style="font-size:15px;">Rp 0</p>
+            <p id="sum-fin-tr-sub" class="text-11 text-xs">WD Rp 0 - Depo Rp 0</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Edit Trade -->
+  <div id="edit-trade-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack-10">
+      <div class="flex-between">
+        <h3 class="c-yellow" style="font-size:15px; font-weight:700;">✏️ Edit Trade #<span id="et-num">1</span></h3>
+        <button type="button" onclick="closeEditTradeModal()" class="text-xs">✕</button>
+      </div>
+      <input type="hidden" id="et-id" />
+      <div class="grid-2">
+        <div>
+          <label class="label">Arah</label>
+          <select id="et-dir">
+            <option value="Buy">BUY</option>
+            <option value="Sell">SELL</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Target RR</label>
+          <select id="et-rr">
+            <option value="1">RR 1:1</option>
+            <option value="2">RR 1:2</option>
+            <option value="3">RR 1:3</option>
+            <option value="4">RR 1:4</option>
+            <option value="5">RR 1:5</option>
+            <option value="6">RR 1:6</option>
+            <option value="7">RR 1:7</option>
+            <option value="8">RR 1:8</option>
+            <option value="9">RR 1:9</option>
+            <option value="10">RR 1:10</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label">Ukuran Lot</label>
+          <input type="text" inputmode="decimal" id="et-lot" />
+        </div>
+        <div>
+          <label class="label">Stop Loss (Pips)</label>
+          <input type="text" inputmode="numeric" id="et-sl" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label">Hasil</label>
+          <select id="et-res">
+            <option value="Win">Win</option>
+            <option value="Loss">Loss</option>
+            <option value="BEP">BEP</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Tanggal</label>
+          <input type="date" id="et-date" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label">Harga Entry</label>
+          <input type="text" inputmode="decimal" id="et-entry" placeholder="Opsional" />
+        </div>
+        <div>
+          <label class="label">Komisi ($)</label>
+          <input type="text" inputmode="decimal" id="et-comm" />
+        </div>
+      </div>
+      <div>
+        <label class="label">Catatan</label>
+        <input type="text" id="et-note" />
+      </div>
+      <div class="flex-row" style="justify-content:flex-end; margin-top:6px;">
+        <button type="button" onclick="closeEditTradeModal()" class="btn-top" style="padding:8px 14px;">Batal</button>
+        <button type="button" onclick="saveEditTrade()" class="btn-gold" style="width:auto; padding:8px 16px;">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Kas Harian -->
+  <div id="edit-fin-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack-10">
+      <div class="flex-between">
+        <h3 class="c-green" style="font-size:15px; font-weight:700;">✏️ Edit Transaksi Kas</h3>
+        <button type="button" onclick="closeEditFinModal()" class="text-xs">✕</button>
+      </div>
+      <input type="hidden" id="ef-id" />
+      <div class="grid-2">
+        <div>
+          <label class="label">Jenis</label>
+          <select id="ef-type" onchange="populateEditFinCats()">
+            <option value="Pengeluaran">Pengeluaran</option>
+            <option value="Pemasukan">Pemasukan</option>
+          </select>
+        </div>
+        <div>
+          <label class="label">Nominal (Rp)</label>
+          <input type="text" inputmode="numeric" id="ef-amt" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="label">Tanggal</label>
+          <input type="date" id="ef-date" />
+        </div>
+        <div>
+          <label class="label">Metode</label>
+          <select id="ef-method">
+            <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+            <option value="Tunai">Tunai</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="Akun Broker">Akun Broker</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="label">Kategori</label>
+        <select id="ef-cat"></select>
+      </div>
+      <div>
+        <label class="label">Keterangan</label>
+        <input type="text" id="ef-note" />
+      </div>
+      <div class="flex-row" style="justify-content:flex-end; margin-top:6px;">
+        <button type="button" onclick="closeEditFinModal()" class="btn-top" style="padding:8px 14px;">Batal</button>
+        <button type="button" onclick="saveEditFin()" class="btn-green" style="width:auto; padding:8px 16px;">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Reset -->
+  <div id="reset-modal" class="modal-backdrop hidden">
+    <div class="modal-box stack-14">
+      <h3 style="font-size:16px; font-weight:700;">Reset Semua Data?</h3>
+      <p class="text-xs" style="color:#cbd5e1;">
+        Seluruh riwayat trading, kas harian, dan target tabungan akan dihapus. Lakukan Backup terlebih dahulu jika data masih diperlukan.
+      </p>
+      <div class="flex-row" style="justify-content:flex-end;">
+        <button type="button" onclick="closeResetModal()" class="btn-top" style="padding:8px 14px;">Batal</button>
+        <button type="button" onclick="confirmReset()" class="btn-top btn-top-rose" style="padding:8px 14px; background:#e11d48; color:#fff;">Ya, Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== IKON APLIKASI BIRU "Ne_D" ====================
+    function generateBlueIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const grad = ctx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, '#2563eb');
+        grad.addColorStop(1, '#3730a3');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 256, 256);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 78px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Ne_D', 128, 132);
+
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('app-favicon').href = dataUrl;
+        document.getElementById('app-apple-icon').href = dataUrl;
+      } catch (e) {}
+    }
+
+    // ==================== PENYIMPANAN AMAN ====================
+    const STORAGE_KEY = 'jurnal_harian_ned_v6';
+    let memStore = null;
+
+    function getStore(k) {
+      try { return window.localStorage.getItem(k); } catch (e) { return memStore; }
+    }
+    function setStore(k, v) {
+      memStore = v;
+      try { window.localStorage.setItem(k, v); } catch (e) {}
+    }
+    function delStore(k) {
+      memStore = null;
+      try { window.localStorage.removeItem(k); } catch (e) {}
+    }
+
+    const EXP_CATS = [
+      'Makan & Minum',
+      'Transportasi & Bensin',
+      'Tagihan & Kuota Internet',
+      'Modal / Deposit Trading',
+      'Setoran Tabungan / Tujuan',
+      'Cicilan / Hutang',
+      'Kebutuhan Usaha / Kerja',
+      'Belanja Harian',
+      'Lain-lain'
+    ];
+    const INC_CATS = [
+      'Gaji / Penghasilan Utama',
+      'Withdraw Profit Trading',
+      'Penarikan Tabungan',
+      'Bonus / Usaha Sampingan',
+      'Lain-lain'
+    ];
+
+    let appData = {
+      initialBalance: 20.00,
+      trades: [],
+      finances: [],
+      savings: [
+        { id: 'sav-1', name: 'Dana Darurat', target: 3000000, saved: 0 },
+        { id: 'sav-2', name: 'Cadangan Modal Trading ($100)', target: 1650000, saved: 0 }
+      ]
+    };
+    let sumPeriod = 'ALL';
+
+    function todayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseNum(v) {
+      if (v === null || v === undefined) return NaN;
+      return parseFloat(String(v).replace(/,/g, '.').replace(/[^0-9.-]/g, ''));
+    }
+
+    function fmtRp(n) {
+      return 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    }
+
+    function showToast(msg, isErr) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = isErr ? 'toast toast-err' : 'toast';
+      setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function loadData() {
+      const raw = getStore(STORAGE_KEY) || getStore('jurnal_harian_ned_v5') || getStore('jh_ned_v1');
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        appData = {
+          initialBalance: Number(p.initialBalance || p.ib) > 0 ? Number(p.initialBalance || p.ib) : 20,
+          trades: Array.isArray(p.trades || p.tr) ? (p.trades || p.tr).map(t => ({
+            id: t.id || Date.now() + Math.random(),
+            date: t.date || todayStr(),
+            type: t.type || t.d || 'Buy',
+            rr: Number(t.rr) || 2,
+            lot: Number(t.lot || t.l) || 0.01,
+            slPips: Number(t.slPips || t.sl) || 40,
+            entry: t.entry ?? t.e ?? null,
+            result: t.result || t.rs || 'Win',
+            pips: Number(t.pips ?? t.p ?? 0),
+            comm: Number(t.comm ?? t.c ?? 0),
+            netPL: Number(t.netPL ?? t.net ?? 0),
+            note: t.note ?? t.n ?? ''
+          })) : [],
+          finances: Array.isArray(p.finances || p.fn) ? (p.finances || p.fn).map(f => ({
+            id: f.id || Date.now() + Math.random(),
+            type: f.type || f.tp || 'Pengeluaran',
+            amount: Number(f.amount ?? f.amt ?? 0),
+            date: f.date || f.dt || todayStr(),
+            category: f.category || f.cat || 'Lain-lain',
+            method: f.method || f.met || 'Tunai',
+            note: f.note ?? f.not ?? '',
+            savingsGoalId: f.savingsGoalId || null
+          })) : [],
+          savings: Array.isArray(p.savings || p.sv) ? (p.savings || p.sv).map(s => ({
+            id: s.id,
+            name: s.name || s.n,
+            target: Number(s.target ?? s.t ?? 0),
+            saved: Number(s.saved ?? s.s ?? 0)
+          })) : appData.savings
+        };
+      } catch (e) {}
+    }
+
+    function saveData() {
+      setStore(STORAGE_KEY, JSON.stringify(appData));
+    }
+
+    // ==================== NAVIGASI TAB ====================
+    function switchTab(tab) {
+      ['trading', 'finance', 'savings', 'summary'].forEach(t => {
+        document.getElementById('sec-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).className = 'nav-tab tab-inactive';
+      });
+      document.getElementById('sec-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).className = 'nav-tab tab-active';
+      if (tab === 'finance') populateCats();
+      if (tab === 'savings') renderSavings();
+      if (tab === 'summary') renderSummary();
+    }
+
+    // ==================== MODAL & TRANSFER BROKER ====================
+    function toggleModalBox() {
+      const box = document.getElementById('modal-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('in-init-bal').value = appData.initialBalance;
+      }
+    }
+
+    function quickInitBal(val) {
+      document.getElementById('in-init-bal').value = val;
+      saveInitBal();
+    }
+
+    function saveInitBal() {
+      const val = parseNum(document.getElementById('in-init-bal').value);
+      if (isNaN(val) || val <= 0) return showToast('Modal harus lebih dari $0!', true);
+      appData.initialBalance = val;
+      saveData();
+      renderTrades();
+      renderSummary();
+      toggleModalBox();
+      showToast(`Modal awal diatur ke $${val.toFixed(2)}`);
+    }
+
+    function processTransfer() {
+      const tp = document.getElementById('tf-type').value;
+      const usd = parseNum(document.getElementById('tf-usd').value);
+      const rate = parseNum(document.getElementById('tf-rate').value) || 16500;
+      if (isNaN(usd) || usd <= 0) return showToast('Isi nominal USD terlebih dahulu!', true);
+
+      const idr = Math.round(usd * rate);
+      const dt = todayStr();
+
+      if (tp === 'dep') {
+        appData.initialBalance += usd;
+        appData.finances.push({
+          id: Date.now() + Math.floor(Math.random() * 999),
+          type: 'Pengeluaran',
+          amount: idr,
+          date: dt,
+          category: 'Modal / Deposit Trading',
+          method: 'Transfer Bank',
+          note: `Deposit Broker $${usd.toFixed(2)} (Kurs ${fmtRp(rate)})`,
+          savingsGoalId: null
+        });
+        showToast(`Deposit +$${usd.toFixed(2)} dicatat!`);
+      } else {
+        appData.initialBalance = Math.max(0.01, appData.initialBalance - usd);
+        appData.finances.push({
+          id: Date.now() + Math.floor(Math.random() * 999),
+          type: 'Pemasukan',
+          amount: idr,
+          date: dt,
+          category: 'Withdraw Profit Trading',
+          method: 'Transfer Bank',
+          note: `Withdraw Broker $${usd.toFixed(2)} (Kurs ${fmtRp(rate)})`,
+          savingsGoalId: null
+        });
+        showToast(`Withdraw $${usd.toFixed(2)} dicatat (${fmtRp(idr)})!`);
+      }
+
+      document.getElementById('tf-usd').value = '';
+      toggleModalBox();
+      saveData();
+      renderTrades();
+      updateMonthFilter();
+      renderFinance();
+      renderSummary();
+    }
+
+    // ==================== LOGIKA TRADING ====================
+    function setDir(dir) {
+      document.getElementById('tr-dir').value = dir;
+      document.getElementById('btn-buy').className = dir === 'Buy' ? 'toggle-btn btn-buy-on' : 'toggle-btn';
+      document.getElementById('btn-sell').className = dir === 'Sell' ? 'toggle-btn btn-sell-on' : 'toggle-btn';
+      updateTradePreview();
+    }
+
+    function setQuickLot(lot) {
+      document.getElementById('tr-lot').value = lot;
+      updateTradePreview();
+    }
+
+    function setQuickSl(sl) {
+      document.getElementById('tr-sl').value = sl;
+      updateTradePreview();
+    }
+
+    function setRes(res) {
+      document.getElementById('tr-res').value = res;
+      document.getElementById('res-win').className = res === 'Win' ? 'res-btn res-win-on' : 'res-btn';
+      document.getElementById('res-loss').className = res === 'Loss' ? 'res-btn res-loss-on' : 'res-btn';
+      document.getElementById('res-bep').className = res === 'BEP' ? 'res-btn res-bep-on' : 'res-btn';
+    }
+
+    function updateTradePreview() {
+      const dir = document.getElementById('tr-dir').value;
+      const rr = parseInt(document.getElementById('tr-rr').value, 10) || 2;
+      const lotRaw = parseNum(document.getElementById('tr-lot').value);
+      const lot = (!isNaN(lotRaw) && lotRaw > 0) ? lotRaw : 0.01;
+      const slRaw = parseNum(document.getElementById('tr-sl').value);
+      const sl = (!isNaN(slRaw) && slRaw > 0) ? slRaw : 40;
+      const tp = sl * rr;
+
+      const pipVal = lot * 10;
+      const riskUsd = sl * pipVal;
+      const rewardUsd = tp * pipVal;
+
+      document.getElementById('res-win').textContent = `✅ WIN (+$${rewardUsd.toFixed(2)})`;
+      document.getElementById('res-loss').textContent = `❌ LOSS (-$${riskUsd.toFixed(2)})`;
+
+      const ent = parseNum(document.getElementById('tr-entry').value);
+      if (isNaN(ent) || ent <= 0) {
+        document.getElementById('prev-sl').textContent = '-';
+        document.getElementById('prev-tp').textContent = '-';
+        document.getElementById('prev-info').textContent = `Risiko: -$${riskUsd.toFixed(2)} | Target: +$${rewardUsd.toFixed(2)}`;
+        return;
+      }
+
+      const slPrice = dir === 'Buy' ? ent - sl / 10 : ent + sl / 10;
+      const tpPrice = dir === 'Buy' ? ent + tp / 10 : ent - tp / 10;
+      const bepPrice = dir === 'Buy' ? ent + (sl * 2) / 10 : ent - (sl * 2) / 10;
+
+      document.getElementById('prev-sl').textContent = slPrice.toFixed(2);
+      document.getElementById('prev-tp').textContent = tpPrice.toFixed(2);
+      document.getElementById('prev-info').textContent = rr >= 3
+        ? `Geser BEP (+${sl * 2}p): ${bepPrice.toFixed(2)} • Target +$${rewardUsd.toFixed(2)}`
+        : `Risiko: -$${riskUsd.toFixed(2)} | Target: +$${rewardUsd.toFixed(2)}`;
+    }
+
+    function addTrade() {
+      const type = document.getElementById('tr-dir').value;
+      const rr = parseInt(document.getElementById('tr-rr').value, 10) || 2;
+      const lotRaw = parseNum(document.getElementById('tr-lot').value);
+      const lot = (!isNaN(lotRaw) && lotRaw > 0) ? lotRaw : 0.01;
+      const slRaw = parseNum(document.getElementById('tr-sl').value);
+      const slPips = (!isNaN(slRaw) && slRaw > 0) ? slRaw : 40;
+      const entVal = parseNum(document.getElementById('tr-entry').value);
+      const result = document.getElementById('tr-res').value || 'Win';
+      const date = document.getElementById('tr-date').value || todayStr();
+      const comm = Math.abs(parseNum(document.getElementById('tr-comm').value) || 0);
+      const note = document.getElementById('tr-note').value.trim();
+
+      const pips = result === 'Win' ? slPips * rr : (result === 'Loss' ? -slPips : 0);
+      const netPL = (pips * lot * 10) - comm;
+
+      appData.trades.push({
+        id: Date.now() + Math.floor(Math.random() * 999),
+        date,
+        type,
+        rr,
+        lot,
+        slPips,
+        entry: (!isNaN(entVal) && entVal > 0) ? entVal : null,
+        result,
+        pips,
+        comm,
+        netPL,
+        note
+      });
+
+      saveData();
+      renderTrades();
+      renderSummary();
+      document.getElementById('tr-entry').value = '';
+      document.getElementById('tr-note').value = '';
+      updateTradePreview();
+      showToast(`Trade #${appData.trades.length} tersimpan!`);
+    }
+
+    function openEditTradeModal(id, num) {
+      const t = appData.trades.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('et-id').value = t.id;
+      document.getElementById('et-num').textContent = num;
+      document.getElementById('et-dir').value = t.type;
+      document.getElementById('et-rr').value = String(t.rr);
+      document.getElementById('et-lot').value = t.lot;
+      document.getElementById('et-sl').value = t.slPips;
+      document.getElementById('et-res').value = t.result;
+      document.getElementById('et-date').value = t.date || todayStr();
+      document.getElementById('et-entry').value = t.entry || '';
+      document.getElementById('et-comm').value = t.comm || 0;
+      document.getElementById('et-note').value = t.note || '';
+      document.getElementById('edit-trade-modal').classList.remove('hidden');
+    }
+
+    function closeEditTradeModal() {
+      document.getElementById('edit-trade-modal').classList.add('hidden');
+    }
+
+    function saveEditTrade() {
+      const id = Number(document.getElementById('et-id').value);
+      const t = appData.trades.find(x => x.id === id);
+      if (!t) return;
+
+      const lotRaw = parseNum(document.getElementById('et-lot').value);
+      const slRaw = parseNum(document.getElementById('et-sl').value);
+      const entVal = parseNum(document.getElementById('et-entry').value);
+
+      t.type = document.getElementById('et-dir').value;
+      t.rr = parseInt(document.getElementById('et-rr').value, 10) || 2;
+      t.lot = (!isNaN(lotRaw) && lotRaw > 0) ? lotRaw : 0.01;
+      t.slPips = (!isNaN(slRaw) && slRaw > 0) ? slRaw : 40;
+      t.result = document.getElementById('et-res').value;
+      t.date = document.getElementById('et-date').value || todayStr();
+      t.entry = (!isNaN(entVal) && entVal > 0) ? entVal : null;
+      t.comm = Math.abs(parseNum(document.getElementById('et-comm').value) || 0);
+      t.note = document.getElementById('et-note').value.trim();
+
+      t.pips = t.result === 'Win' ? t.slPips * t.rr : (t.result === 'Loss' ? -t.slPips : 0);
+      t.netPL = (t.pips * t.lot * 10) - t.comm;
+
+      saveData();
+      renderTrades();
+      renderSummary();
+      closeEditTradeModal();
+      showToast('Perubahan trade disimpan!');
+    }
+
+    function deleteTrade(id) {
+      appData.trades = appData.trades.filter(t => t.id !== id);
+      saveData();
+      renderTrades();
+      renderSummary();
+      showToast('Trade dihapus');
+    }
+
+    function renderTrades() {
+      const initBal = appData.initialBalance;
+      let runBal = initBal;
+      let totalNet = 0;
+      let wins = 0, losses = 0, beps = 0;
+
+      const computed = appData.trades.map((t, idx) => {
+        runBal += t.netPL;
+        totalNet += t.netPL;
+        if (t.result === 'Win') wins++;
+        else if (t.result === 'Loss') losses++;
+        else beps++;
+        return { ...t, num: idx + 1, balAfter: runBal };
+      });
+
+      let streak = 0;
+      for (let i = computed.length - 1; i >= 0; i--) {
+        if (computed[i].result === 'Loss') streak++;
+        else if (computed[i].result === 'Win') break;
+      }
+
+      const tiltEl = document.getElementById('tilt-banner');
+      if (streak >= 2) {
+        document.getElementById('tilt-count').textContent = streak;
+        document.getElementById('tilt-text').textContent = streak >= 3
+          ? `PERINGATAN KERAS: Sudah ${streak}x Loss beruntun! Tutup chart hari ini untuk menghindari revenge trading.`
+          : `Anda mengalami 2x Loss beruntun. Istirahat 15–30 menit dan evaluasi setup sebelum entry lagi.`;
+        tiltEl.classList.remove('hidden');
+      } else {
+        tiltEl.classList.add('hidden');
+      }
+
+      document.getElementById('next-trade-no').textContent = appData.trades.length + 1;
+      document.getElementById('tr-bal').textContent = `$${runBal.toFixed(2)}`;
+
+      const growth = initBal > 0 ? ((runBal - initBal) / initBal) * 100 : 0;
+      const grEl = document.getElementById('tr-growth');
+      grEl.textContent = `${growth >= 0 ? '+' : ''}${growth.toFixed(1)}% dari $${initBal.toFixed(2)}`;
+      grEl.className = `text-11 ${growth >= 0 ? 'c-green' : 'c-red'}`;
+
+      const netEl = document.getElementById('tr-net');
+      netEl.textContent = `${totalNet >= 0 ? '+' : ''}$${totalNet.toFixed(2)}`;
+      netEl.className = `stat-val ${totalNet >= 0 ? 'c-green' : 'c-red'}`;
+
+      const decided = wins + losses;
+      const wr = decided > 0 ? (wins / decided) * 100 : 0;
+      document.getElementById('tr-wr').textContent = `WR ${wr.toFixed(0)}% (${wins}W / ${losses}L / ${beps}BEP)`;
+
+      const curLot = parseNum(document.getElementById('tr-lot').value) || 0.01;
+      const curSl = parseNum(document.getElementById('tr-sl').value) || 40;
+      const riskPct = runBal > 0 ? ((curSl * curLot * 10) / runBal) * 100 : 100;
+      document.getElementById('tr-risk-badge').textContent = `Risiko: ${riskPct.toFixed(1)}% / trade`;
+
+      const q = (document.getElementById('tr-search').value || '').toLowerCase().trim();
+      const flt = document.getElementById('tr-filter').value;
+      const list = computed.filter(t => {
+        const mRes = flt === 'ALL' || t.result === flt;
+        const mTxt = !q || `${t.note} rr 1:${t.rr} ${t.type} ${t.date}`.toLowerCase().includes(q);
+        return mRes && mTxt;
+      });
+
+      document.getElementById('tr-count').textContent = `${list.length}/${appData.trades.length} Trade`;
+      const container = document.getElementById('trade-list');
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs" style="text-align:center; padding:18px;">Belum ada catatan trade.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.slice().reverse().map(t => {
+        const resClass = t.result === 'Win' ? 'c-green' : (t.result === 'Loss' ? 'c-red' : 'c-amber');
+        const plClass = t.netPL > 0 ? 'c-green' : (t.netPL < 0 ? 'c-red' : 'c-white');
+        return `
+          <div class="list-item">
+            <div style="min-width:0;">
+              <p class="text-xs">
+                <strong class="c-white">#${t.num}</strong>
+                <strong class="${t.type === 'Buy' ? 'c-green' : 'c-red'}">${t.type.toUpperCase()}</strong>
+                <span>• ${t.lot} lot •</span>
+                <strong class="c-yellow">RR 1:${t.rr}</strong>
+                <span>•</span>
+                <strong class="${resClass}">${t.result} (${t.pips >= 0 ? '+' : ''}${t.pips}p)</strong>
+              </p>
+              <p class="text-11 text-xs" style="margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${t.date || ''} ${t.entry ? `• Entry: ${t.entry.toFixed(2)}` : ''} • ${t.note || 'Tanpa catatan'}
+              </p>
+            </div>
+            <div class="flex-row" style="flex-shrink:0;">
+              <div style="text-align:right;">
+                <p class="${plClass}" style="font-size:13px; font-weight:700;">${t.netPL >= 0 ? '+' : ''}$${t.netPL.toFixed(2)}</p>
+                <p class="text-11 text-xs">Saldo: $${t.balAfter.toFixed(2)}</p>
+              </div>
+              <button type="button" onclick="openEditTradeModal(${t.id}, ${t.num})" class="text-xs" style="padding:4px;" title="Edit">✏️</button>
+              <button type="button" onclick="deleteTrade(${t.id})" class="text-xs" style="padding:4px;" title="Hapus">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== LOGIKA KAS HARIAN ====================
+    function setFinType(tp) {
+      document.getElementById('fin-type').value = tp;
+      document.getElementById('fin-btn-out').className = tp === 'Pengeluaran' ? 'toggle-btn btn-sell-on' : 'toggle-btn';
+      document.getElementById('fin-btn-in').className = tp === 'Pemasukan' ? 'toggle-btn btn-buy-on' : 'toggle-btn';
+      populateCats();
+    }
+
+    function addQuickNominal(val) {
+      const inp = document.getElementById('fin-amt');
+      inp.value = Math.round((parseNum(inp.value) || 0) + val);
+    }
+
+    function populateCats() {
+      const tp = document.getElementById('fin-type').value;
+      const list = tp === 'Pengeluaran' ? EXP_CATS : INC_CATS;
+      document.getElementById('fin-cat').innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+      toggleSavingsSelect();
+    }
+
+    function toggleSavingsSelect() {
+      const cat = document.getElementById('fin-cat').value;
+      const box = document.getElementById('fin-sav-box');
+      if (cat === 'Setoran Tabungan / Tujuan' || cat === 'Penarikan Tabungan') {
+        box.classList.remove('hidden');
+        document.getElementById('fin-sav-goal').innerHTML = appData.savings.map(s =>
+          `<option value="${s.id}">${s.name} (${fmtRp(s.saved)})</option>`
+        ).join('');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function addFinance() {
+      const type = document.getElementById('fin-type').value;
+      const amount = parseNum(document.getElementById('fin-amt').value);
+      const date = document.getElementById('fin-date').value || todayStr();
+      const category = document.getElementById('fin-cat').value;
+      const method = document.getElementById('fin-method').value;
+      const note = document.getElementById('fin-note').value.trim();
+      const goalId = document.getElementById('fin-sav-goal').value;
+
+      if (isNaN(amount) || amount <= 0) return showToast('Isi nominal Rp terlebih dahulu!', true);
+
+      const isSavLink = (category === 'Setoran Tabungan / Tujuan' || category === 'Penarikan Tabungan');
+      if (isSavLink && goalId) {
+        const g = appData.savings.find(s => s.id === goalId);
+        if (g) {
+          g.saved = category === 'Setoran Tabungan / Tujuan' ? g.saved + amount : Math.max(0, g.saved - amount);
+        }
+      }
+
+      appData.finances.push({
+        id: Date.now() + Math.floor(Math.random() * 999),
+        type,
+        amount,
+        date,
+        category,
+        method,
+        note,
+        savingsGoalId: isSavLink ? goalId : null
+      });
+
+      saveData();
+      updateMonthFilter();
+      renderFinance();
+      renderSummary();
+      document.getElementById('fin-amt').value = '';
+      document.getElementById('fin-note').value = '';
+      showToast('Transaksi kas tersimpan!');
+    }
+
+    function openEditFinModal(id) {
+      const f = appData.finances.find(x => x.id === id);
+      if (!f) return;
+      document.getElementById('ef-id').value = f.id;
+      document.getElementById('ef-type').value = f.type;
+      populateEditFinCats();
+      document.getElementById('ef-amt').value = f.amount;
+      document.getElementById('ef-date').value = f.date || todayStr();
+      document.getElementById('ef-method').value = f.method;
+      document.getElementById('ef-cat').value = f.category;
+      document.getElementById('ef-note').value = f.note || '';
+      document.getElementById('edit-fin-modal').classList.remove('hidden');
+    }
+
+    function populateEditFinCats() {
+      const tp = document.getElementById('ef-type').value;
+      const list = tp === 'Pengeluaran' ? EXP_CATS : INC_CATS;
+      document.getElementById('ef-cat').innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function closeEditFinModal() {
+      document.getElementById('edit-fin-modal').classList.add('hidden');
+    }
+
+    function saveEditFin() {
+      const id = Number(document.getElementById('ef-id').value);
+      const f = appData.finances.find(x => x.id === id);
+      if (!f) return;
+
+      const amt = parseNum(document.getElementById('ef-amt').value);
+      if (isNaN(amt) || amt <= 0) return showToast('Nominal tidak valid!', true);
+
+      if (f.savingsGoalId) {
+        const g = appData.savings.find(s => s.id === f.savingsGoalId);
+        if (g) {
+          g.saved = f.category === 'Setoran Tabungan / Tujuan' ? Math.max(0, g.saved - f.amount) : g.saved + f.amount;
+        }
+      }
+
+      f.type = document.getElementById('ef-type').value;
+      f.amount = amt;
+      f.date = document.getElementById('ef-date').value || todayStr();
+      f.method = document.getElementById('ef-method').value;
+      f.category = document.getElementById('ef-cat').value;
+      f.note = document.getElementById('ef-note').value.trim();
+
+      if (f.savingsGoalId) {
+        const g = appData.savings.find(s => s.id === f.savingsGoalId);
+        if (g && (f.category === 'Setoran Tabungan / Tujuan' || f.category === 'Penarikan Tabungan')) {
+          g.saved = f.category === 'Setoran Tabungan / Tujuan' ? g.saved + f.amount : Math.max(0, g.saved - f.amount);
+        }
+      }
+
+      saveData();
+      updateMonthFilter();
+      renderFinance();
+      renderSavings();
+      renderSummary();
+      closeEditFinModal();
+      showToast('Transaksi kas diperbarui!');
+    }
+
+    function deleteFinance(id) {
+      const item = appData.finances.find(f => f.id === id);
+      if (item && item.savingsGoalId) {
+        const g = appData.savings.find(s => s.id === item.savingsGoalId);
+        if (g) {
+          g.saved = item.category === 'Setoran Tabungan / Tujuan' ? Math.max(0, g.saved - item.amount) : g.saved + item.amount;
+        }
+      }
+      appData.finances = appData.finances.filter(f => f.id !== id);
+      saveData();
+      updateMonthFilter();
+      renderFinance();
+      renderSummary();
+      showToast('Transaksi dihapus');
+    }
+
+    function updateMonthFilter() {
+      const sel = document.getElementById('fin-month-filter');
+      const prev = sel.value;
+      const set = new Set();
+      appData.finances.forEach(f => { if (f.date) set.add(f.date.slice(0, 7)); });
+      const months = Array.from(set).sort().reverse();
+      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` + months.map(m => `<option value="${m}">${m}</option>`).join('');
+      if (months.includes(prev)) sel.value = prev;
+    }
+
+    function renderFinance() {
+      const flt = document.getElementById('fin-month-filter').value;
+      const list = appData.finances.filter(f => flt === 'ALL' || (f.date && f.date.startsWith(flt)));
+
+      let inc = 0, out = 0;
+      const catMap = {};
+      list.forEach(f => {
+        if (f.type === 'Pemasukan') inc += f.amount;
+        else {
+          out += f.amount;
+          catMap[f.category] = (catMap[f.category] || 0) + f.amount;
+        }
+      });
+
+      document.getElementById('fin-bal').textContent = fmtRp(inc - out);
+      document.getElementById('fin-in').textContent = fmtRp(inc);
+      document.getElementById('fin-out').textContent = fmtRp(out);
+
+      document.getElementById('fin-cat-chips').innerHTML = Object.entries(catMap)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, v]) => `<span class="chip">${k}: <strong class="c-red">${fmtRp(v)}</strong></span>`)
+        .join('');
+
+      const container = document.getElementById('finance-list');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs" style="text-align:center; padding:18px;">Belum ada transaksi kas.</p>`;
+        return;
+      }
+
+      const sorted = list.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id - a.id);
+      container.innerHTML = sorted.map(f => {
+        const isInc = f.type === 'Pemasukan';
+        return `
+          <div class="list-item">
+            <div style="min-width:0;">
+              <p class="text-xs c-white"><strong>${f.category}</strong> <span class="text-11 text-xs">(${f.method})</span></p>
+              <p class="text-11 text-xs" style="margin-top:2px;">${f.date} • ${f.note || 'Tanpa keterangan'}</p>
+            </div>
+            <div class="flex-row" style="flex-shrink:0;">
+              <strong class="${isInc ? 'c-green' : 'c-red'}" style="font-size:13px;">${isInc ? '+' : '-'}${fmtRp(f.amount)}</strong>
+              <button type="button" onclick="openEditFinModal(${f.id})" class="text-xs" style="padding:4px;" title="Edit">✏️</button>
+              <button type="button" onclick="deleteFinance(${f.id})" class="text-xs" style="padding:4px;" title="Hapus">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== LOGIKA TARGET TABUNGAN ====================
+    function addSavings() {
+      const name = document.getElementById('sav-name').value.trim();
+      const target = parseNum(document.getElementById('sav-target').value);
+      if (!name || isNaN(target) || target <= 0) return showToast('Isi nama tujuan dan target Rp!', true);
+
+      appData.savings.push({ id: 'sav-' + Date.now(), name, target, saved: 0 });
+      saveData();
+      renderSavings();
+      document.getElementById('sav-name').value = '';
+      document.getElementById('sav-target').value = '';
+      showToast('Target tabungan dibuat!');
+    }
+
+    function depositSavings(id, amt) {
+      const g = appData.savings.find(s => s.id === id);
+      if (!g) return;
+      g.saved += amt;
+
+      appData.finances.push({
+        id: Date.now() + Math.floor(Math.random() * 999),
+        type: 'Pengeluaran',
+        amount: amt,
+        date: todayStr(),
+        category: 'Setoran Tabungan / Tujuan',
+        method: 'Transfer Bank',
+        note: `Setor ke ${g.name}`,
+        savingsGoalId: g.id
+      });
+
+      saveData();
+      updateMonthFilter();
+      renderSavings();
+      renderFinance();
+      renderSummary();
+      showToast(`+${fmtRp(amt)} masuk ke ${g.name}`);
+    }
+
+    function customDepositSavings(id) {
+      const inp = document.getElementById('sav-custom-' + id);
+      const amt = parseNum(inp ? inp.value : '');
+      if (isNaN(amt) || amt <= 0) return showToast('Isi nominal Rp setoran!', true);
+      inp.value = '';
+      depositSavings(id, amt);
+    }
+
+    function deleteSavings(id) {
+      appData.savings = appData.savings.filter(s => s.id !== id);
+      saveData();
+      renderSavings();
+      showToast('Target dihapus');
+    }
+
+    function renderSavings() {
+      let totSaved = 0, totTarget = 0;
+      appData.savings.forEach(s => { totSaved += s.saved; totTarget += s.target; });
+
+      document.getElementById('sav-total').textContent = fmtRp(totSaved);
+      document.getElementById('sav-target-all').textContent = fmtRp(totTarget);
+
+      const container = document.getElementById('savings-list');
+      if (appData.savings.length === 0) {
+        container.innerHTML = `<p class="text-xs" style="text-align:center; padding:18px;">Belum ada target tabungan.</p>`;
+        return;
+      }
+
+      container.innerHTML = appData.savings.map(s => {
+        const pct = Math.min(100, (s.saved / s.target) * 100);
+        return `
+          <div class="card stack-10">
+            <div class="flex-between">
+              <div>
+                <p style="font-size:14px; font-weight:700;">${s.name}</p>
+                <p class="text-xs" style="margin-top:2px;">Terkumpul: <strong class="c-sky">${fmtRp(s.saved)}</strong> / ${fmtRp(s.target)}</p>
+              </div>
+              <div class="flex-row">
+                <span class="chip c-sky" style="font-weight:700;">${pct.toFixed(1)}%</span>
+                <button type="button" onclick="deleteSavings('${s.id}')" class="text-xs">✕</button>
+              </div>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="flex-between">
+              <span class="text-11 text-xs">Kurang: ${fmtRp(Math.max(0, s.target - s.saved))}</span>
+              <div class="flex-row">
+                <button type="button" onclick="depositSavings('${s.id}', 20000)" class="chip c-sky">+20rb</button>
+                <button type="button" onclick="depositSavings('${s.id}', 50000)" class="chip c-sky">+50rb</button>
+                <button type="button" onclick="depositSavings('${s.id}', 100000)" class="chip c-sky">+100rb</button>
+              </div>
+            </div>
+            <div class="flex-row">
+              <input type="text" inputmode="numeric" id="sav-custom-${s.id}" placeholder="Nominal bebas (Rp)" style="font-size:13px; padding:6px 9px;" />
+              <button type="button" onclick="customDepositSavings('${s.id}')" class="chip c-green" style="padding:7px 11px; white-space:nowrap; font-weight:700;">+ Setor</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== LOGIKA SUMMARY & GRAFIK ====================
+    function setSumPeriod(p) {
+      sumPeriod = p;
+      ['all', 'today', '7d', 'month'].forEach(k => {
+        document.getElementById('sum-p-' + k).className = (p.toLowerCase() === k) ? 'chip chip-active' : 'chip';
+      });
+      renderSummary();
+    }
+
+    function getFilteredTradesForSummary() {
+      const today = todayStr();
+      const monthPrefix = today.slice(0, 7);
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+      const min7d = sevenDaysAgo.toISOString().slice(0, 10);
+
+      return appData.trades.filter(t => {
+        const d = t.date || today;
+        if (sumPeriod === 'TODAY') return d === today;
+        if (sumPeriod === '7D') return d >= min7d;
+        if (sumPeriod === 'MONTH') return d.startsWith(monthPrefix);
+        return true;
+      });
+    }
+
+    function renderSummary() {
+      const tradesList = getFilteredTradesForSummary();
+      const initBal = sumPeriod === 'ALL' ? appData.initialBalance : 0;
+      let bal = initBal;
+      let peak = initBal;
+      let maxDD = 0;
+      let pips = 0, grossWin = 0, grossLoss = 0;
+      const points = [initBal];
+      const rrMap = {};
+
+      tradesList.forEach(t => {
+        const gross = t.netPL + t.comm;
+        if (gross > 0) grossWin += gross;
+        if (gross < 0) grossLoss += Math.abs(gross);
+        pips += t.pips;
+        bal += t.netPL;
+        points.push(bal);
+
+        if (bal > peak) peak = bal;
+        if (peak - bal > maxDD) maxDD = peak - bal;
+
+        if (!rrMap[t.rr]) rrMap[t.rr] = { rr: t.rr, count: 0, wins: 0, net: 0 };
+        rrMap[t.rr].count++;
+        rrMap[t.rr].net += t.netPL;
+        if (t.result === 'Win') rrMap[t.rr].wins++;
+      });
+
+      let fullBal = appData.initialBalance;
+      appData.trades.forEach(t => { fullBal += t.netPL; });
+
+      const net = bal - initBal;
+      const pf = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? 99.9 : 0);
+      const exp = tradesList.length > 0 ? net / tradesList.length : 0;
+
+      document.getElementById('sum-badge').textContent = fullBal >= 80 ? 'Siap Lot 0.02 ($80+)' : `Saldo Total $${fullBal.toFixed(2)}`;
+      document.getElementById('sum-peak').textContent = `Tertinggi: $${peak.toFixed(2)} • DD: -$${maxDD.toFixed(2)}`;
+      document.getElementById('sum-trades').textContent = `${tradesList.length} Trade`;
+      document.getElementById('sum-pips').textContent = `${pips >= 0 ? '+' : ''}${pips} Pips bersih`;
+      document.getElementById('sum-pf').textContent = pf >= 99.9 ? '∞ (Tanpa Loss)' : pf.toFixed(2);
+      document.getElementById('sum-gwin').textContent = `+$${grossWin.toFixed(2)}`;
+      document.getElementById('sum-gl').textContent = `-$${grossLoss.toFixed(2)}`;
+      document.getElementById('sum-exp').textContent = `Rata-rata: ${exp >= 0 ? '+' : ''}$${exp.toFixed(2)}/trade`;
+
+      const msPct = Math.min(100, Math.max(0, (fullBal / 80) * 100));
+      document.getElementById('sum-ms').textContent = `${msPct.toFixed(0)}% ($${fullBal.toFixed(2)})`;
+      document.getElementById('sum-ms-rem').textContent = fullBal >= 80 ? 'Target $80 tercapai!' : `Kurang $${(80 - fullBal).toFixed(2)} ke $80`;
+
+      renderChart(points, initBal);
+
+      const rrFilter = document.getElementById('sum-rr-filter').value;
+      const rrList = Object.values(rrMap)
+        .filter(r => rrFilter === 'ALL' || String(r.rr) === rrFilter)
+        .sort((a, b) => a.rr - b.rr);
+
+      document.getElementById('sum-rr-list').innerHTML = rrList.length === 0
+        ? `<p class="text-xs">Belum ada data trade pada filter RR ini.</p>`
+        : rrList.map(r => `
+            <div class="list-item text-xs">
+              <span><strong class="c-yellow">RR 1:${r.rr}</strong> (${r.count}x • WR ${((r.wins / r.count) * 100).toFixed(0)}%)</span>
+              <strong class="${r.net >= 0 ? 'c-green' : 'c-red'}">${r.net >= 0 ? '+' : ''}$${r.net.toFixed(2)}</strong>
+            </div>
+          `).join('');
+
+      const batchBox = document.getElementById('sum-batch-list');
+      if (tradesList.length === 0) {
+        batchBox.innerHTML = `<p class="text-xs">Mulai catat trade untuk melihat rekap per 10 eksekusi.</p>`;
+      } else {
+        const batches = [];
+        for (let i = 0; i < tradesList.length; i += 10) {
+          const slc = tradesList.slice(i, i + 10);
+          let w = 0, l = 0, n = 0;
+          slc.forEach(x => {
+            if (x.result === 'Win') w++;
+            else if (x.result === 'Loss') l++;
+            n += x.netPL;
+          });
+          batches.push({ lbl: `Trade #${i + 1} – #${i + slc.length}`, w, l, n });
+        }
+        batchBox.innerHTML = batches.map(b => `
+          <div class="list-item text-xs">
+            <span><strong class="c-white">${b.lbl}</strong> (${b.w}W / ${b.l}L)</span>
+            <strong class="${b.n >= 0 ? 'c-green' : 'c-red'}">${b.n >= 0 ? '+' : ''}$${b.n.toFixed(2)}</strong>
+          </div>
+        `).join('');
+      }
+
+      let inc = 0, out = 0, wd = 0, dep = 0;
+      appData.finances.forEach(f => {
+        if (f.type === 'Pemasukan') {
+          inc += f.amount;
+          if (f.category === 'Withdraw Profit Trading') wd += f.amount;
+        } else {
+          out += f.amount;
+          if (f.category === 'Modal / Deposit Trading') dep += f.amount;
+        }
+      });
+
+      document.getElementById('sum-fin-bal').textContent = fmtRp(inc - out);
+      const netTr = wd - dep;
+      const trEl = document.getElementById('sum-fin-tr');
+      trEl.textContent = `${netTr >= 0 ? '+' : ''}${fmtRp(netTr)}`;
+      trEl.className = `stat-val ${netTr >= 0 ? 'c-green' : 'c-red'}`;
+      trEl.style.fontSize = '15px';
+      document.getElementById('sum-fin-tr-sub').textContent = `WD ${fmtRp(wd)} - Depo ${fmtRp(dep)}`;
+    }
+
+    function renderChart(pts, baseline) {
+      const box = document.getElementById('sum-chart');
+      if (pts.length <= 1) {
+        box.innerHTML = `<p class="text-xs">Grafik muncul setelah mencatat minimal 1 trade.</p>`;
+        return;
+      }
+      const w = 520, h = 120, pad = 14;
+      const min = Math.min(...pts, baseline);
+      const max = Math.max(...pts, baseline + 2);
+      const rng = (max - min) || 1;
+
+      const coords = pts.map((v, i) => ({
+        x: pad + (i / (pts.length - 1)) * (w - pad * 2),
+        y: h - pad - ((v - min) / rng) * (h - pad * 2),
+        v
+      }));
+
+      const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const color = pts[pts.length - 1] >= baseline ? '#34d399' : '#fb7185';
+      const baseY = h - pad - ((baseline - min) / rng) * (h - pad * 2);
+
+      const dots = coords.map((c, i) => {
+        const dc = i === 0 ? '#38bdf8' : (c.v >= pts[i - 1] ? '#34d399' : '#fb7185');
+        return `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.5" fill="${dc}" />`;
+      }).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:100%; overflow:visible;">
+          <line x1="${pad}" y1="${baseY.toFixed(1)}" x2="${w - pad}" y2="${baseY.toFixed(1)}" stroke="#475569" stroke-dasharray="4 4" stroke-width="1" />
+          <polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${linePts}" />
+          ${dots}
+        </svg>
+      `;
+    }
+
+    // ==================== BACKUP, RESTORE, CSV & RESET ====================
+    function downloadFile(content, filename, mime) {
+      const a = document.createElement('a');
+      a.href = `data:${mime};charset=utf-8,` + encodeURIComponent(content);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function exportBackup() {
+      downloadFile(JSON.stringify(appData, null, 2), `Backup_Jurnal_Harian_${todayStr()}.json`, 'application/json');
+      showToast('Backup JSON diunduh!');
+    }
+
+    function triggerRestore() {
+      const inp = document.getElementById('restore-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleRestore(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const p = JSON.parse(e.target.result);
+          if (!p || typeof p !== 'object') return showToast('File backup tidak valid!', true);
+          setStore(STORAGE_KEY, JSON.stringify(p));
+          loadData();
+          renderTrades();
+          updateMonthFilter();
+          renderFinance();
+          renderSavings();
+          renderSummary();
+          showToast('Data berhasil dipulihkan!');
+        } catch (err) {
+          showToast('Gagal membaca file!', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportTradesCSV() {
+      if (appData.trades.length === 0) return showToast('Belum ada data trade!', true);
+      let bal = appData.initialBalance;
+      const rows = [['No', 'Tanggal', 'Arah', 'Lot', 'SL_Pips', 'RR', 'Entry', 'Hasil', 'Pips', 'Komisi', 'Net_USD', 'Saldo_USD', 'Catatan']];
+      appData.trades.forEach((t, i) => {
+        bal += t.netPL;
+        rows.push([i + 1, t.date || '', t.type, t.lot, t.slPips, `RR 1:${t.rr}`, t.entry || '', t.result, t.pips, t.comm.toFixed(2), t.netPL.toFixed(2), bal.toFixed(2), `"${(t.note || '').replace(/"/g, '""')}"`]);
+      });
+      downloadFile(rows.map(r => r.join(',')).join('\n'), `Trading_XAU_${todayStr()}.csv`, 'text/csv');
+      showToast('CSV Trading diunduh!');
+    }
+
+    function exportFinanceCSV() {
+      if (appData.finances.length === 0) return showToast('Belum ada data kas!', true);
+      const rows = [['Tanggal', 'Jenis', 'Kategori', 'Metode', 'Nominal_Rp', 'Keterangan']];
+      appData.finances.forEach(f => {
+        rows.push([f.date, f.type, `"${f.category}"`, `"${f.method}"`, f.amount, `"${(f.note || '').replace(/"/g, '""')}"`]);
+      });
+      downloadFile(rows.map(r => r.join(',')).join('\n'), `Kas_Harian_${todayStr()}.csv`, 'text/csv');
+      showToast('CSV Kas Harian diunduh!');
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      delStore(STORAGE_KEY);
+      appData = {
+        initialBalance: 20.00,
+        trades: [],
+        finances: [],
+        savings: [
+          { id: 'sav-1', name: 'Dana Darurat', target: 3000000, saved: 0 },
+          { id: 'sav-2', name: 'Cadangan Modal Trading ($100)', target: 1650000, saved: 0 }
+        ]
+      };
+      saveData();
+      renderTrades();
+      updateMonthFilter();
+      renderFinance();
+      renderSavings();
+      renderSummary();
+      closeResetModal();
+      showToast('Semua data direset');
+    }
+
+    // ==================== INISIALISASI ====================
+    function init() {
+      generateBlueIcon();
+      loadData();
+      const today = todayStr();
+      document.getElementById('tr-date').value = today;
+      document.getElementById('fin-date').value = today;
+      updateTradePreview();
+      renderTrades();
+      populateCats();
+      updateMonthFilter();
+      renderFinance();
+      renderSavings();
+      renderSummary();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
